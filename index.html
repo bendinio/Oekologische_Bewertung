@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ökologische Flächenbewertung – Campus HSWT</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f7f7f5; --card:#ffffff; --ink:#4a3324; --muted:#8c7b6b; --line:#ece4d6;
+    --pill:#d9d3ca; --brown:#9c6447; --olive:#a3b25c; --terra:#c9694b; --ochre:#d3a24e; --moss:#7f9248; --taupe:#c8beb2;
+    --green:#6f8a3c; --green-bg:#eef2df; --amber:#b07a22; --amber-bg:#f8eed6; --red:#b0533a; --red-bg:#f6e2da;
+    --accent:#9c6447; --accent-soft:#f6f1ec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Avenir Next","Nunito Sans","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:#f7f2e8;padding:26px 0}
+  header h1{max-width:1240px;margin:0 auto;padding:0 30px;font-size:1.9rem;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+  main{max-width:1240px;margin:22px auto 24px;padding:18px;display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start;background:var(--panel);border-radius:16px}
+  @media(max-width:900px){main{grid-template-columns:1fr;margin:10px}.result{position:static!important}}
+  section.card{position:relative;background:var(--card);border-radius:8px;padding:18px 18px 14px 18px;margin-bottom:14px;border:1px solid #ebe8e2}
+  h2{font-size:1.15rem;font-weight:800;margin:0 0 4px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;color:var(--ink)}
+  h2 .pts{font-size:.82rem;font-weight:700;color:var(--ink);background:var(--pill);padding:3px 12px;border-radius:4px;white-space:nowrap}
+  .hint{color:var(--muted);font-size:.85rem;font-style:italic;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  label.field{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px}
+  input[type=text],input[type=number],select,textarea{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  select:focus,input:focus{outline:2px solid var(--pill);border-color:var(--brown)}
+  .crit{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 8px;border-top:1px dashed var(--line);cursor:pointer;border-radius:6px}
+  .crit:first-of-type{border-top:none}
+  .crit:hover{background:#fcf9f3}
+  .crit input{width:19px;height:19px;margin-top:2px;accent-color:var(--brown)}
+  .crit .t{font-weight:600}
+  .crit .s{font-size:.84rem;color:var(--muted);font-style:italic}
+  .crit .id{font-size:.75rem;color:var(--brown);font-weight:800;margin-right:6px}
+  .crit.on{background:var(--accent-soft)}
+  .crit.neg.on{background:var(--red-bg)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:620px){.cols{grid-template-columns:1fr}}
+  .cols h3{font-size:.9rem;margin:6px 0 4px}
+  .cols h3.plus{color:var(--green)} .cols h3.minus{color:var(--red)}
+  .radio{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 8px;border-top:1px dashed var(--line);cursor:pointer;border-radius:6px}
+  .radio:first-of-type{border-top:none}
+  .radio input{width:18px;height:18px;margin-top:2px;accent-color:var(--brown)}
+  .radio .s{color:var(--muted);font-style:italic;font-size:.9rem}
+  .radio.on{background:var(--accent-soft)}
+  .result{position:sticky;top:16px}
+  .score{text-align:center;padding:8px 0 14px}
+  .score .num{font-size:3.2rem;font-weight:800;line-height:1;color:var(--ink)}
+  .score .lbl{font-size:.8rem;color:var(--muted);font-style:italic}
+  .badge{display:block;text-align:center;font-weight:800;font-size:1.05rem;padding:11px;border-radius:6px;margin-bottom:14px}
+  .badge.w{background:var(--green-bg);color:var(--green)}
+  .badge.m{background:var(--amber-bg);color:var(--amber)}
+  .badge.n{background:var(--red-bg);color:var(--red)}
+  table.bd{width:100%;border-collapse:collapse;font-size:.88rem}
+  table.bd td{padding:5px 2px;border-bottom:1px dashed var(--line)}
+  table.bd td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  table.bd tr.sum td{border-bottom:none;border-top:2px solid var(--ink);font-weight:800}
+  .formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;white-space:nowrap;overflow-x:auto;background:var(--panel);padding:8px;border-radius:6px;margin:10px 0;color:var(--muted)}
+  .notes{font-size:.84rem;margin:10px 0 0;padding-left:18px}
+  .notes li{margin-bottom:4px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  button{font:inherit;font-size:.88rem;font-weight:700;padding:8px 14px;border-radius:6px;border:1px solid var(--brown);background:var(--brown);color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:var(--brown)}
+  .hidden{display:none!important}
+  details summary{cursor:pointer;color:var(--brown);font-size:.88rem;font-weight:700}
+  .wpbox{display:flex;gap:16px;align-items:center;margin-top:14px;padding:12px 14px;background:var(--accent-soft);border-radius:6px}
+  .wpbox>div:first-child{text-align:center;min-width:70px}
+  .wpnum{display:block;font-size:2rem;font-weight:800;color:var(--brown);line-height:1}
+  .wplbl{font-size:.75rem;color:var(--muted);font-style:italic}
+  .wptxt{font-size:.9rem}
+  .wptxt span{color:var(--muted);font-size:.84rem;font-style:italic}
+  footer{max-width:1240px;margin:0 auto;padding:0 30px 30px;color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ökologische Flächenbewertung – Campus HSWT</h1>
+</header>
+
+<main>
+<div>
+
+  <!-- 1 Stammdaten -->
+  <section class="card c1">
+    <h2>1 Biotop- und Nutzungstyp</h2>
+    <p class="hint">Typen, die im Projektgebiet kartiert bzw. als Maßnahmen-Zieltyp geplant sind. Die Wertpunkte werden aus der Biotopwertliste übernommen.</p>
+    <div class="grid">
+      <label class="field">BayKompV-Hauptgruppe<select id="hg"></select></label>
+      <label class="field">BayKompV-Untergruppe<select id="bnt"></select></label>
+    </div>
+    <div class="wpbox">
+      <div><span class="wpnum" id="wpShow">–</span><span class="wplbl">Wertpunkte</span></div>
+      <div class="wptxt"><b id="bntName"></b><br><span id="gruppeInfo"></span>
+        <label class="field hidden" id="wpManualBox" style="margin-top:8px;max-width:220px">WP nicht hinterlegt – bitte aus der Biotopwertliste eintragen<input type="number" id="wpManual" min="0" max="15" placeholder="0–15"></label>
+      </div>
+    </div>
+  </section>
+
+  <div id="module">
+  <!-- 2 Habitatstrukturen -->
+  <section class="card c2">
+    <h2>2 Habitatstrukturen <span class="pts" id="hPts">0 Punkte</span></h2>
+    <p class="hint">Nur ankreuzen, wenn die Schwelle erreicht ist – im Zweifel Nein. 0–1 Kriterien = 0, 2–3 = +1, 4 = +2, ab 5 = +3.</p>
+    <div id="hList"></div>
+  </section>
+
+  <!-- 3 Pflege -->
+  <section class="card c3">
+    <h2>3 Pflege und Nutzung <span class="pts" id="pPts">0 Punkte</span></h2>
+    <p class="hint">Positive minus negative Kriterien, begrenzt auf −2 bis +2. Quelle: Abfrage Gartenbau/Betriebstechnik.</p>
+    <div class="cols">
+      <div><h3 class="plus">Positiv (+1 je Kriterium)</h3><div id="pPlus"></div></div>
+      <div><h3 class="minus">Negativ (−1 je Kriterium)</h3><div id="pMinus"></div></div>
+    </div>
+  </section>
+
+  <!-- 4 Artnachweise -->
+  <section class="card c4">
+    <h2>4 Artnachweise <span class="pts" id="aPts">0 Punkte</span></h2>
+    <p class="hint">Tagfalter, Heuschrecken, Hummeln – Nachweise der letzten 5 Jahre. Höchster zutreffender Wert zählt, nicht addiert.</p>
+    <div id="aList"></div>
+    <details style="margin-top:8px"><summary>Was zählt als Nachweis?</summary>
+      <ul class="notes">
+        <li>Quellen: eigene Kartierungen der Hochschule, iNaturalist („Research Grade“), ASK des LfU.</li>
+        <li>Ortungsgenauigkeit ≤ 30 m (Flächen &lt; 500 m²: ≤ 10 m), keine verschleierten Koordinaten, Fund in der Fläche oder ≤ 5 m außerhalb.</li>
+        <li>Hummeln nur auf Artniveau (nicht <i>B. terrestris/lucorum</i>).</li>
+        <li><b>Bodenständig</b> (für +2 und +3): Heuschrecken-Larve oder -Imago, Raupe/Ei/Puppe eines Tagfalters, beobachtete Eiablage oder Falter/Hummel mehrfach in ≥ 2 Jahren. Ein einzelner Flug oder Blütenbesuch reicht nicht.</li>
+      </ul>
+    </details>
+  </section>
+  </div>
+
+
+</div>
+
+<!-- Ergebnis -->
+<aside class="result">
+  <section class="card c5">
+    <h2>Ergebnis</h2>
+    <div class="score"><div class="num" id="gesamt">0</div><div class="lbl">Gesamtwert</div></div>
+    <div class="badge n" id="badge">nicht wertvoll</div>
+    <table class="bd">
+      <tr><td>Basiswert WP</td><td id="rWp">0</td></tr>
+      <tr><td>Habitatstrukturen H</td><td id="rH">0</td></tr>
+      <tr><td>Pflege positiv P⁺</td><td id="rPp">0</td></tr>
+      <tr><td>Artnachweise AN</td><td id="rA">0</td></tr>
+      <tr><td>Zuschläge (gekappt auf max. 5)</td><td id="rZ">0</td></tr>
+      <tr><td>Pflege negativ P⁻ (ungekappt)</td><td id="rPm">0</td></tr>
+      <tr class="sum"><td>Gesamtwert</td><td id="rG">0</td></tr>
+    </table>
+    <div class="formula">Gesamt = WP + min(H + P⁺ + AN, 5) + P⁻</div>
+    <ul class="notes" id="notes"></ul>
+    <div class="btns">
+      <button class="sec" id="btnReset">Zurücksetzen</button>
+    </div>
+    <details style="margin-top:14px"><summary>Schwellen der Einstufung anpassen</summary>
+      <p class="hint" style="margin-top:8px">Laut Handbuch ein Startvorschlag (7 und 13), der an Testflächen geeicht werden soll.</p>
+      <div class="grid">
+        <label class="field">„wertvoll“ ab<input type="number" id="tW" value="13"></label>
+        <label class="field">„mäßig wertvoll“ ab<input type="number" id="tM" value="7"></label>
+      </div>
+    </details>
+  </section>
+</aside>
+</main>
+
+<footer>Grundlage: Kartierhandbuch – Ökologische Flächenbewertung Campus HSWT. Kennartenliste, Liste heimischer Gehölze und Zielartenlisten sind Anhänge des Handbuchs.</footer>
+
+<script>
+const GROUPS = {
+  G1:{name:"Grünland und Rasen", inhalt:"Wiesen, Weiden, Park- und Zierrasen", codes:"G, Rasenflächen aus P",
+    H:[["H.1.1","Blühende Kräuter prägen den Bestand","Kräuteranteil ≥ 30 % Deckung zur Hauptblüte (Mai/Juni)"],
+       ["H.1.2","Kennarten artenreichen Grünlands","≥ 4 Arten der Kennartenliste (Anhang) im Kerntransekt"],
+       ["H.1.3","Offene Bodenstellen","≥ 3 Stellen von je ≥ 0,25 m² oder ≥ 5 % der Fläche"],
+       ["H.1.4","Alt- oder Saumgrasstreifen über den Winter","≥ 10 % der Fläche ungemäht ins Frühjahr"],
+       ["H.1.5","Kleinstrukturen","≥ 1 Stein-, Totholz- oder Reisighaufen (≥ 1 m³) oder Trockenmauer"],
+       ["H.1.6","Standortvielfalt","erkennbar trockene oder feuchte Teilbereiche, Böschung oder Senke"]],
+    Pp:["Höchstens 2 Schnitte pro Jahr","Abfuhr des Mähguts","Erster Schnitt nicht vor 15. Juni oder gestaffelte Mahd","Ansaat mit gebietseigenem Saatgut"],
+    Pm:["Mulchmahd","Mehr als 4 Schnitte pro Jahr oder Mähroboter","Düngung","Pflanzenschutzmittel"]},
+  G2:{name:"Säume und Staudenfluren", inhalt:"Krautsäume, Ruderalfluren, Brachen, Blühstreifen", codes:"K",
+    H:[["H.2.1","Heimische Blühpflanzen","≥ 10 blühende heimische Arten im Jahresverlauf (2 Begehungen)"],
+       ["H.2.2","Stehende vorjährige Stängel","≥ 30 % der Fläche überwintert ungemäht"],
+       ["H.2.3","Raupenfutterpflanzen","Bestand von z. B. Brennnessel, Wilder Möhre, Doldenblütlern oder Ampfer ≥ 1 m²"],
+       ["H.2.4","Offene Bodenstellen","≥ 3 Stellen von je ≥ 0,25 m²"],
+       ["H.2.5","Breite","Saum ≥ 3 m breit"],
+       ["H.2.6","Kleinstrukturen","≥ 1 Stein-, Totholz- oder Reisighaufen"]],
+    Pp:["Mahd höchstens 1× pro Jahr oder abschnittsweise","Abfuhr des Mähguts","Teile überwintern"],
+    Pm:["Mulchen","Mahd vor Ende Juli auf der ganzen Fläche","Herbizide"]},
+  G3:{name:"Bäume", inhalt:"Einzelbäume, Baumreihen, Baumgruppen, Streuobst", codes:"B3, Streuobst",
+    H:[["H.3.1","Baumhöhlen","≥ 1 Höhle (Specht- oder Fäulnishöhle) pro Baum bzw. Baumgruppe"],
+       ["H.3.2","Astabbrüche, Risse, Spalten, abstehende Rinde","≥ 1 deutlich sichtbare Struktur"],
+       ["H.3.3","Totholz im Baum oder am Boden","Totast ≥ 10 cm Durchmesser oder liegendes Totholz ≥ 20 cm Durchmesser"],
+       ["H.3.4","Starkbaum","Stammumfang ≥ 250 cm in 1,3 m Höhe (Baumkataster)"],
+       ["H.3.5","Heimische Baumart","Art in der Liste heimischer Gehölze (Anhang)"],
+       ["H.3.6","Krautiger Unterwuchs","Baumscheibe bzw. Kronentraufe ≥ 50 % unversiegelt und nicht als Zierrasen gepflegt"]],
+    Pp:["Totholz bleibt am Baum, soweit verkehrssicher","Habitatbäume markiert bzw. gesichert"],
+    Pm:["Kappung oder starker Kronenrückschnitt","Laubsaugen unter dem Baum"]},
+  G4:{name:"Gehölzbestände", inhalt:"Hecken, Gebüsche, Feldgehölze, Wälder, Ziergehölze", codes:"B1, B2, L, N, W, Gehölze aus P",
+    H:[["H.4.1","Heimische Gehölze","≥ 70 % heimische Arten (Deckung)"],
+       ["H.4.2","Artenvielfalt der Gehölze","≥ 5 Gehölzarten"],
+       ["H.4.3","Dornsträucher, Blüten- und Fruchtangebot","≥ 2 Arten wie Schlehe, Weißdorn, Hundsrose, Holunder"],
+       ["H.4.4","Totholz","stehend oder liegend ≥ 20 cm Durchmesser"],
+       ["H.4.5","Vorgelagerter Krautsaum","Saum ≥ 1 m breit auf ≥ 50 % der Länge"],
+       ["H.4.6","Altersstufen","junge und alte Gehölze vorhanden, nicht einheitlich auf Stock gesetzt oder geschnitten"]],
+    Pp:["Abschnittsweises Auf-den-Stock-Setzen (≤ 1/3 pro Pflegegang)","Schnittgut bleibt teilweise als Haufen liegen"],
+    Pm:["Formschnitt mehrmals jährlich","Schnitt in der Brutzeit (1. März bis 30. September)"]},
+  G5:{name:"Gewässer und Feuchtflächen", inhalt:"Teiche, Gräben, Bäche, Röhrichte, Feuchtflächen", codes:"F, S, R, M",
+    H:[["H.5.1","Flachwasserzone","≥ 25 % des Ufers mit Wassertiefe ≤ 30 cm"],
+       ["H.5.2","Naturnahes Ufer","≥ 50 % des Ufers ohne Verbau (Folie, Beton, Steinsatz) sichtbar"],
+       ["H.5.3","Wasser- und Röhrichtpflanzen","≥ 3 Arten oder Röhricht ≥ 10 % der Fläche"],
+       ["H.5.4","Fischfreiheit","kein Fischbesatz bekannt (Abfrage bei Betriebstechnik)"],
+       ["H.5.5","Ufersaum","ungemähter Saum ≥ 1 m auf ≥ 50 % des Ufers"],
+       ["H.5.6","Wasserführung","bis Ende Juni wasserführend (wichtig für Amphibien und Libellen)"]],
+    Pp:["Ufermahd abschnittsweise","Entlandung abschnittsweise, höchstens alle 5 Jahre"],
+    Pm:["Fischbesatz","Komplette Räumung","Dünger- oder Wasserzufluss von versiegelten Flächen"]},
+  G6:{name:"Äcker und Versuchsflächen", inhalt:"Ackerflächen, Versuchs- und Lehrfelder (v. a. Triesdorf)", codes:"A",
+    H:[["H.6.1","Ackerwildkräuter","≥ 5 Arten im Randstreifen (5 m)"],
+       ["H.6.2","Blüh- oder Brachestreifen","≥ 5 % der Fläche oder ≥ 3 m breit"],
+       ["H.6.3","Ackerrandstreifen ohne Pflanzenschutzmittel","≥ 3 m breit"],
+       ["H.6.4","Stoppelbrache oder Zwischenfrucht über Winter","ja"],
+       ["H.6.5","Angrenzende Saum- oder Gehölzstruktur","auf ≥ 50 % des Randes"]],
+    Pp:["Ökologische Bewirtschaftung","Reduzierte Bodenbearbeitung oder vielfältige Fruchtfolge (≥ 4 Kulturen)"],
+    Pm:["Mineralische Stickstoffdüngung über Bedarf","Pflanzenschutzmittel ohne Randstreifen"]},
+  G7:{name:"Rohboden und teilversiegelt", inhalt:"Schotter, Kies, wassergebundene Wege, Pflasterfugen, Mauern", codes:"O, teilversiegelte V",
+    H:[["H.7.1","Spontanvegetation","≥ 20 % Deckung"],
+       ["H.7.2","Offene, besonnte Sand- oder Kiesflächen","≥ 5 m² (Nistplätze für Wildbienen)"],
+       ["H.7.3","Unverfugte Fugen oder Mauerritzen","auf ≥ 50 % der Fläche bzw. Mauerlänge"],
+       ["H.7.4","Kein Herbizideinsatz","Abfrage bei Betriebstechnik"],
+       ["H.7.5","Sonnenexponierte Lage","≥ 6 Stunden Sonne im Sommer (Schätzung)"]],
+    Pp:["Spontanvegetation wird geduldet"],
+    Pm:["Herbizide","Abflammen oder Kehrmaschine mehrmals jährlich"]},
+  G8:{name:"Bebaut und versiegelt", inhalt:"Gebäude, Asphalt, Beton, Zierbeete – bewertet werden nur Begrünung und Beete", codes:"X, versiegelte V, Beete aus P",
+    H:[["H.8.1","Dachbegrünung","extensive Begrünung ≥ 50 % der Dachfläche"],
+       ["H.8.2","Fassadenbegrünung","≥ 20 m² begrünte Fassade"],
+       ["H.8.3","Heimische oder insektenfreundliche Pflanzen","≥ 50 % der Beetfläche"],
+       ["H.8.4","Nisthilfen","≥ 1 Nisthilfe für Vögel, Fledermäuse oder Wildbienen"],
+       ["H.8.5","Kein Torf und keine Schottergestaltung","ja"]],
+    Pp:["Keine Pflanzenschutzmittel","Verblühtes bleibt über Winter stehen"],
+    Pm:["Torf","Regelmäßige Neubepflanzung mit Wechselflor"]}
+};
+const AN_OPTS = [
+  [0,"Kein Nachweis","oder Nachweise erfüllen die Filterkriterien nicht"],
+  [1,"+1","≥ 3 verschiedene Arten der drei Gruppen auf der Fläche oder ≥ 1 Zielart des Campus"],
+  [2,"+2","≥ 1 bodenständige Art der Vorwarnliste Bayern (Kategorie V)"],
+  [3,"+3","≥ 1 bodenständige Rote-Liste-Art Bayern (Kategorie 1, 2, 3 oder G)"]
+];
+// BayKompV-Typen im Projektgebiet (Monitoringkonzept) – Grundwerte nach Biotopwertliste (StMUV 2014)
+// [Code, Bezeichnung, Grundwert (null = nicht verifiziert), Bewertungsgruppe nach Kartierhandbuch, Zieltyp?]
+const HG = {A:"A – Äcker", B:"B – Feldgehölze, Hecken, Gebüsche, Gehölzkulturen", G:"G – Grünland",
+  K:"K – Säume, Ruderal- und Staudenfluren", L:"L – Laub(misch)wälder", P:"P – Freiflächen des Siedlungsbereichs",
+  S:"S – Stillgewässer", V:"V – Verkehrsflächen"};
+const BNT = [
+  ["A11","Intensiv bewirtschaftete Äcker ohne oder mit stark verarmter Segetalvegetation",2,"G6"],
+  ["B112","Mesophile Gebüsche / Hecken",10,"G4"],
+  ["B12","Gebüsche / Hecken mit überwiegend gebietsfremden Arten",5,"G4"],
+  ["B311","Einzelbäume / Baumreihen / Baumgruppen mit überwiegend einheimischen, standortgerechten Arten, junge Ausprägung",5,"G3"],
+  ["B312","Einzelbäume / Baumreihen / Baumgruppen mit überwiegend einheimischen, standortgerechten Arten, mittlere Ausprägung",9,"G3"],
+  ["B313","Einzelbäume / Baumreihen / Baumgruppen mit überwiegend einheimischen, standortgerechten Arten, alte Ausprägung",12,"G3"],
+  ["G11","Intensivgrünland",3,"G1"],
+  ["G211","Mäßig extensiv genutztes, artenarmes Grünland",6,"G1"],
+  ["G212","Mäßig extensiv genutztes, artenreiches Grünland",8,"G1"],
+  ["G213","Artenarmes Extensivgrünland",8,"G1"],
+  ["G214","Artenreiches Extensivgrünland",12,"G1"],
+  ["G4","Tritt- und Parkrasen",3,"G1"],
+  ["K11","Artenarme Säume und Staudenfluren",4,"G2"],
+  ["K121","Mäßig artenreiche Säume und Staudenfluren, trocken-warme Standorte",8,"G2",true],
+  ["K122","Mäßig artenreiche Säume und Staudenfluren, frische bis mäßig trockene Standorte",6,"G2",true],
+  ["K132","Artenreiche Säume und Staudenfluren, frische bis mäßig trockene Standorte",8,"G2",true],
+  ["L322","Block- und Hangschuttwälder, mittlere Ausprägung",12,"G4"],
+  ["P11","Park- und Grünanlagen ohne Baumbestand oder mit Baumbestand junger bis mittlerer Ausprägung",5,"G1"],
+  ["P12","Park- und Grünanlagen mit Baumbestand alter Ausprägung",null,"G1"],
+  ["S22","Sonstige naturfremde bis künstliche Stillgewässer",null,"G5"],
+  ["V51","Grünflächen und Gehölzbestände junger bis mittlerer Ausprägung entlang von Verkehrsflächen",3,"G1"]
+];
+const bntOf = c => BNT.find(b=>b[0]===c);
+const curBnt = () => bntOf($("bnt").value);
+const grp = () => curBnt()[3];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// Auswahl Hauptgruppe / Untergruppe füllen
+$("hg").innerHTML = Object.entries(HG).map(([k,t])=>`<option value="${k}">${t}</option>`).join("");
+function fillBnt(){
+  const h=$("hg").value;
+  $("bnt").innerHTML = BNT.filter(b=>b[0].startsWith(h)).map(b=>
+    `<option value="${b[0]}">${b[0]} – ${esc(b[1].length>55?b[1].slice(0,52)+"…":b[1])}${b[4]?" (Zieltyp)":""}</option>`).join("");
+}
+fillBnt();
+$("aList").innerHTML = AN_OPTS.map(([v,t,s],i)=>
+  `<label class="radio${i===0?" on":""}"><input type="radio" name="an" value="${v}"${i===0?" checked":""}><span><span class="t"><b>${t}</b></span><br><span class="s">${s}</span></span></label>`).join("");
+
+function critHTML(id, title, sub, cls){
+  return `<label class="crit ${cls||""}"><input type="checkbox" data-k="${esc(id)}"><span><span class="t">${esc(title)}</span>${sub?`<br><span class="s">${esc(sub)}</span>`:""}</span></label>`;
+}
+function renderGroup(){
+  const b = curBnt(), g = GROUPS[b[3]];
+  $("bntName").textContent = `${b[0]} – ${b[1]}`;
+  $("gruppeInfo").innerHTML = `Bewertungsgruppe ${b[3]} ${g.name} (Kartierhandbuch)${b[4]?" · Zieltyp aus der Maßnahmenplanung":""}`;
+  $("wpManualBox").classList.toggle("hidden", b[2]!==null);
+  $("wpManual").value = "";
+  $("hList").innerHTML = g.H.map(h=>critHTML(h[0],h[1],"Schwelle: "+h[2])).join("") +
+    (g.H.length<6?`<p class="hint" style="margin-top:8px">Diese Gruppe hat ${g.H.length} Kriterien – +3 erfordert hier ab 5 erfüllte Kriterien.</p>`:"");
+  $("pPlus").innerHTML = g.Pp.map((t,i)=>critHTML("p"+i,t,"","pos")).join("");
+  $("pMinus").innerHTML = g.Pm.map((t,i)=>critHTML("m"+i,t,"","neg")).join("");
+  calc();
+}
+
+function hPoints(n){ return n<=1?0 : n<=3?1 : n===4?2 : 3; }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function calc(){
+  document.querySelectorAll(".crit,.radio").forEach(l=>l.classList.toggle("on", l.querySelector("input").checked));
+  const bt = curBnt(), gruppe = bt[3];
+  const wpMissing = bt[2]===null && $("wpManual").value==="";
+  const wp = bt[2]!==null ? bt[2] : clamp(parseInt($("wpManual").value)||0,0,15);
+  $("wpShow").textContent = wpMissing ? "?" : wp;
+  const versiegelt = false, schutz = false;
+  $("module").classList.toggle("hidden", versiegelt);
+
+  const hChecked = [...$("hList").querySelectorAll("input:checked")].map(i=>i.dataset.k);
+  const nH = hChecked.length;
+  const H = versiegelt?0:hPoints(nH);
+  const nPlus = $("pPlus").querySelectorAll("input:checked").length;
+  const nMinus = $("pMinus").querySelectorAll("input:checked").length;
+  let P = versiegelt?0:clamp(nPlus-nMinus,-2,2);
+  const Pp = Math.max(P,0), Pm = Math.min(P,0);
+  const AN = versiegelt?0:parseInt(document.querySelector('input[name=an]:checked').value);
+  const zRaw = H+Pp+AN, Z = Math.min(zRaw,5);
+  const G = wp + Z + Pm;
+
+  const tW = parseInt($("tW").value)||13, tM = parseInt($("tM").value)||7;
+  let kat = G>=tW ? "wertvoll" : G>=tM ? "mäßig wertvoll" : "nicht wertvoll";
+  const notes = [];
+  if(zRaw>5) notes.push(`Zuschläge von ${zRaw} auf 5 gekappt.`);
+  if(nPlus-nMinus>2 || nPlus-nMinus<-2) notes.push(`Pflege-Rohwert ${nPlus-nMinus>0?"+":""}${nPlus-nMinus} auf ${P>0?"+":""}${P} begrenzt.`);
+  if(kat==="wertvoll" && wp<6 && AN<2){ kat="mäßig wertvoll"; notes.push("„Wertvoll“ erfordert Basiswert ≥ 6 WP oder Artnachweise ≥ 2 → herabgestuft auf „mäßig wertvoll“."); }
+  if(wpMissing) notes.unshift("Für diesen Typ ist kein Grundwert hinterlegt – bitte WP in Punkt 1 eintragen.");
+  if(versiegelt){ kat="nicht wertvoll"; notes.push("Sonderregel: vollversiegelte Fläche ist immer „nicht wertvoll“."); }
+  if(schutz){ kat="wertvoll"; notes.push("Sonderregel: gesetzlich geschütztes Biotop ist immer „wertvoll“."); }
+
+  $("hPts").textContent = `${nH} erfüllt → ${H>0?"+":""}${H} Punkte`;
+  $("pPts").textContent = `${nPlus} positiv, ${nMinus} negativ → ${P>0?"+":""}${P} Punkte`;
+  $("aPts").textContent = `${AN>0?"+":""}${AN} Punkte`;
+  $("rWp").textContent=wp; $("rH").textContent=H; $("rPp").textContent=Pp; $("rA").textContent=AN;
+  $("rZ").textContent=Z; $("rPm").textContent=Pm; $("rG").textContent=G; $("gesamt").textContent=G;
+  const b=$("badge");
+  b.textContent = kat==="wertvoll"?"ökologisch wertvoll":kat;
+  b.className = "badge " + (kat==="wertvoll"?"w":kat==="mäßig wertvoll"?"m":"n");
+  $("notes").innerHTML = notes.map(n=>`<li>${n}</li>`).join("");
+
+}
+
+$("btnReset").onclick=()=>{
+  document.querySelector('input[name=an][value="0"]').checked=true;
+  renderGroup(); window.scrollTo({top:0,behavior:"smooth"});
+};
+
+document.addEventListener("change",e=>{ if(e.target.id==="hg"){ fillBnt(); renderGroup(); } else if(e.target.id==="bnt") renderGroup(); else calc(); });
+document.addEventListener("input",e=>{ if(["wpManual","tW","tM"].includes(e.target.id)) calc(); });
+renderGroup();
+</script>
+</body>
+</html>
